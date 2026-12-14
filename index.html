@@ -326,7 +326,8 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=
 $('out').addEventListener('click',()=>sb.auth.signOut());
 setInterval(()=>{if(user&&!document.hidden&&!Object.keys(edits).length)loadAll()},120000);
 document.addEventListener('visibilitychange',()=>{if(user&&!document.hidden&&!Object.keys(edits).length)loadAll()});
-if(!sb){route();$('v-login').hidden=false;$('lf').innerHTML='<h2>Not set up yet</h2><p>Fill in the Supabase URL and key in config.js.</p>'}
+route();
+if(!sb){$('v-login').hidden=false;$('lf').innerHTML='<h2>Not set up yet</h2><p>Fill in the Supabase URL and key in config.js.</p>'}
 else{sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>setUser(s?.user||null),0)});sb.auth.getSession().then(({data})=>setUser(data.session?.user||null))}
 }</script>
 </body></html>
