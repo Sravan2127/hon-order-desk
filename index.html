@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HON order desk</title>
-<meta name="claude:search" content="A management dashboard for a seafood plant's order plan: HON requirement by count and month, buyer-wise order pipeline, ship-date risk and daily production trend. Production staff enter cases packed today and tomorrow's plan; the plan is refreshed by uploading the Excel plan sheet. Works like a small CRM or order tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#10223a,#fff);--line:light-dark(#dbe6ef,#1f3550);--soft:light-dark(#f2f8fc,#102238);--acc:#ff7a1a;--sky:#4fb3e8;--mut:light-dark(#4a5d75,#9fb3c8);--red:light-dark(#c62828,#ff8a80);--amb:light-dark(#a35a00,#ffb74d);--ok:light-dark(#1b6e3a,#7ad39a)}
@@ -18,6 +17,9 @@ h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 4px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:inherit;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+#who{margin-left:auto;align-self:center;font-size:13px}
+.link{background:none;border:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 12px}
+.login{max-width:440px;margin:24px auto;display:grid;gap:12px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}
 .k{background:light-dark(#ffffffcc,#0b172699);border-radius:10px;padding:10px 14px}
 .k b{display:block;font:600 28px/1.1 Outfit,sans-serif}
@@ -73,9 +75,10 @@ ol{padding-left:20px}
 <h1>HON order desk</h1>
 <p class="sub" id="src">Loading plan…</p>
 <div class="kpis" id="kpis"></div>
-<nav><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#entry" data-v="entry">Daily production entry</a><a href="#upload" data-v="upload">Update plan (Excel)</a></nav>
+<nav><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#entry" data-v="entry">Daily production entry</a><a href="#upload" data-v="upload">Update plan (Excel)</a><span id="who"></span><button id="out" class="link" type="button" hidden>Sign out</button></nav>
 </div></header>
 <main class="w">
+<div id="v-login" hidden><form class="login" id="lf"><h2>Sign in</h2><p class="note">Enter your work email. You will get a sign-in link by email. Only people the admin has invited can sign in.</p><input type="email" id="le" required autocomplete="email" placeholder="name@penverproducts.com" aria-label="Email"><button class="btn" type="submit" id="lb">Send sign-in link</button><p id="lm" role="status"></p></form></div>
 
 <div id="v-dashboard">
 <div id="noplan" class="empty" hidden>No plan loaded yet. Open <a href="#upload">Update plan (Excel)</a> and upload the latest Total Orders Details file.</div>
@@ -113,10 +116,12 @@ ol{padding-left:20px}
 <div class="drop"><button class="btn" id="upb" type="button">Choose Excel file</button><input id="upf" type="file" accept=".xlsx,.xlsm,.xls" hidden>
 <p id="ums" role="status"></p></div>
 <p class="note">How production is counted: Excel's Packed MC and Need to Pack Cs are taken as they stand on the upload day. Cases entered in the daily form from that day onward are subtracted from Need to Pack. After you upload a newer Excel (with Packed MC updated), older entries stop counting, so nothing is counted twice.</p>
-<p class="note" id="con">Checking online saving…</p>
+<p class="note" id="con"></p>
 </section>
 </div>
 </main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,11 +223,12 @@ function renderEntry(L){
  const act=document.activeElement?.dataset?.id;
  $('etab').innerHTML=`<thead><tr><th class="l">Ship</th><th class="l">Buyer</th><th class="l">PO</th><th class="l">Item</th><th class="l">HON CT</th><th>To pack cs</th><th>Packed ${esc(fd(D))} (cs)</th><th>Plan ${esc(fd(N))} (cs)</th></tr></thead><tbody>`+(R.map(r=>{const a=val(D,r.k,'d'),p=val(N,r.k,'p');return `<tr><td class="l">${fd(r.sd)}</td><td class="l">${esc(r.b)}</td><td class="l">${esc(r.po)}</td><td class="l wrap">${esc(r.g)} · ${esc(r.v)} · ${esc(r.p)}</td><td class="l">${esc(r.ct)}</td><td>${f0(r.pend)}</td><td><input class="n${edits[D+'|'+r.k+'|d']!=null?' ch':''}" inputmode="decimal" data-id="${D}|${esc(r.k)}|d" value="${esc(a)}" aria-label="Packed cases"></td><td><input class="n${edits[N+'|'+r.k+'|p']!=null?' ch':''}" inputmode="decimal" data-id="${N}|${esc(r.k)}|p" value="${esc(p)}" aria-label="Planned cases"></td></tr>`}).join('')||'<tr><td colspan="8" class="l">No lines match.</td></tr>')+'</tbody>';
  if(act){const el=document.querySelector(`[data-id="${CSS.escape(act)}"]`);if(el){el.focus();const v=el.value;el.setSelectionRange?.(v.length,v.length)}}
- $('esave').disabled=!Object.keys(edits).length||!db;
+ $('esave').disabled=!Object.keys(edits).length||!canEnter();
+ if(!canEnter())$('msg').textContent='View only: ask the admin for entry access to save.';
 }
 
 /* ---------- navigation ---------- */
-function route(){view=['dashboard','entry','upload'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';for(const v of ['dashboard','entry','upload'])$('v-'+v).hidden=v!==view;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+function route(){const h=location.hash.slice(1);view=!user?'login':['dashboard','entry','upload'].includes(h)?h:'dashboard';for(const v of ['login','dashboard','entry','upload'])$('v-'+v).hidden=v!==view;document.querySelector('nav').hidden=!user;$('kpis').hidden=!user;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
 addEventListener('hashchange',route);
 
 /* ---------- events ---------- */
@@ -232,14 +238,14 @@ $('rchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c
 $('ed').value=today();
 ['ed','eb','eall'].forEach(id=>$(id).addEventListener('change',render));
 $('es').addEventListener('input',render);
-$('etab').addEventListener('input',e=>{const i=e.target.closest('input.n');if(!i)return;const [d,k,f]=i.dataset.id.split('|');const cur=prod[d]?.e?.[k]?.[f]??'';const v=i.value.trim();if(String(cur)===v)delete edits[i.dataset.id];else edits[i.dataset.id]=v;i.classList.toggle('ch',edits[i.dataset.id]!=null);$('esave').disabled=!Object.keys(edits).length||!db;$('msg').textContent=Object.keys(edits).length?Object.keys(edits).length+' unsaved change(s)':''});
+$('etab').addEventListener('input',e=>{const i=e.target.closest('input.n');if(!i)return;const [d,k,f]=i.dataset.id.split('|');const cur=prod[d]?.e?.[k]?.[f]??'';const v=i.value.trim();if(String(cur)===v)delete edits[i.dataset.id];else edits[i.dataset.id]=v;i.classList.toggle('ch',edits[i.dataset.id]!=null);$('esave').disabled=!Object.keys(edits).length||!canEnter();$('msg').textContent=Object.keys(edits).length?Object.keys(edits).length+' unsaved change(s)':''});
 $('esave').addEventListener('click',async()=>{
  const bad=Object.entries(edits).find(([,v])=>v!==''&&!(+v>=0));if(bad){$('msg').textContent='Use numbers of 0 or more only.';return}
- const byDate={};for(const [id,v] of Object.entries(edits)){const [d,k,f]=id.split('|');((byDate[d]??={})[k]??={})[f]=v===''?0:+v}
+ const pk=[],pl=[];for(const [id,v] of Object.entries(edits)){const [d,k,f]=id.split('|');const n=v===''?null:+v;if(f==='d')pk.push({day:d,line_key:k,packed:n});else pl.push({day:d,line_key:k,planned:n})}
  $('esave').disabled=true;$('msg').textContent='Saving…';
- try{for(const [d,e] of Object.entries(byDate)){const ref=db.doc('prod/'+d),body={date:d,at:new Date().toISOString(),e};try{await ref.update(body)}catch(err){if(err.code!=='invalid_argument')throw err;const s=await ref.get();if(s.exists)throw err;await ref.set(body)}}
-  edits={};const c=await db.doc('prod/'+Object.keys(byDate)[0]).get();$('msg').textContent=c.exists&&!c.metadata.fromCache?'Saved online at '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.':'Saved, waiting for server confirmation…';render()}
- catch(err){console.warn(err);$('msg').textContent=err.code==='invalid_argument'?'Not allowed to save: ask the owner for Contributor access.':'Save failed ('+(err.code||err.message)+'). Try again.';$('esave').disabled=false}
+ try{for(const rows of [pk,pl])if(rows.length){const {error}=await sb.from('prod_entry').upsert(rows,{onConflict:'day,line_key'});if(error)throw error}
+  edits={};await loadProd();$('msg').textContent='Saved online at '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.';render()}
+ catch(err){console.warn(err);$('msg').textContent=err.code==='42501'?'Not allowed to save: ask the admin for entry access.':'Save failed ('+(err.message||err.code)+'). Try again.';$('esave').disabled=false}
 });
 addEventListener('beforeunload',e=>{if(Object.keys(edits).length){e.preventDefault()}});
 
@@ -282,28 +288,45 @@ $('upf').addEventListener('change',async e=>{
  $('upb').disabled=true;say('Reading '+file.name+'…');
  try{await loadXLSX();const doc=parse(await file.arrayBuffer());doc.file=file.name;
   const tq=doc.rows.reduce((s,r)=>s+r.q,0);
-  if(!(await getDb())){plan=doc;render();say(`Read ${doc.rows.length} lines (Req. HON QTY ${f2(tq)}), shown on this screen only: online saving is not available here.`);return}
+  if(!isAdmin()){say('Only an admin can upload the plan.');return}
   say('Saving…');
-  await db.doc('plan/current').set(doc);
-  await db.doc('planhist/'+doc.asof).set(doc);
-  const chk=await db.doc('plan/current').get();
-  plan=doc;render();
-  say(chk.exists&&!chk.metadata.fromCache&&chk.data().at===doc.at?`Saved ${doc.rows.length} lines online (Req. HON QTY ${f2(tq)}). Everyone now sees this plan.`:'Saved on this device, not yet confirmed by the server. Keep the page open a moment.');
- }catch(err){console.warn(err);say(err.code==='invalid_argument'?'Not allowed to save: ask the owner for Contributor access.':(err.message||'Something went wrong.'))}
+  const {error}=await sb.from('plan_upload').insert({asof:doc.asof,file:doc.file,rows:doc.rows});
+  if(error)throw error;
+  await loadAll();
+  say(`Saved ${doc.rows.length} lines online (Req. HON QTY ${f2(tq)}). Everyone now sees this plan.`);
+ }catch(err){console.warn(err);say(err.code==='42501'?'Only an admin can upload the plan.':(err.message||'Something went wrong.'))}
  finally{$('upb').disabled=false}
 });
 
-/* ---------- data store ---------- */
-let dbP=null;
-function getDb(){return dbP||(dbP=(async()=>{for(let i=0;i<100&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,100));if(!window.claude?.use)return null;db=await window.claude.use('db');return db})())}
-route();
-(async()=>{
- const ok=await getDb();
- $('con').textContent=ok?'Online saving: connected.':'Online saving: not available in this view. Open the link on claude.ai while signed in.';
- if(!ok){$('src').textContent='Online data not available here. Open the link on claude.ai while signed in.';return}
- let got=false;const timer=setTimeout(()=>{if(!got)$('src').textContent='Could not reach the saved data yet…'},10000);
- db.doc('plan/current').onSnapshot(s=>{if(!s.metadata.fromCache){got=true;clearTimeout(timer)}const d=s.exists&&s.data();plan=d&&d.v===2?d:null;if(!plan&&!s.metadata.fromCache)$('src').textContent='No plan uploaded yet.';render()},e=>{clearTimeout(timer);$('src').textContent='Could not load the plan ('+e.code+').'});
- db.collection('prod').onSnapshot(s=>{const p={};s.docs.forEach(d=>{p[d.id]=d.data()});prod=p;render()},e=>console.warn('prod',e));
-})();
+/* ---------- data store (Supabase) ---------- */
+const cfg=window.HON_CONFIG||{};
+const sb=window.supabase&&cfg.url&&!/YOUR/.test(cfg.url+cfg.anonKey)?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+let user=null,role=null,loadedFrom=null,chan=null,tmo=null;
+const canEnter=()=>role==='entry'||role==='admin',isAdmin=()=>role==='admin';
+async function loadPlan(){const {data,error}=await sb.from('plan_upload').select('asof,at,file,rows').order('at',{ascending:false}).limit(1);if(error)throw error;plan=data[0]?{v:2,...data[0]}:null}
+async function loadProd(from){
+ from=from||[plan?.asof,addD(today(),-14),$('ed').value,loadedFrom].filter(Boolean).sort()[0];
+ let all=[],o=0;for(;;){const {data,error}=await sb.from('prod_entry').select('day,line_key,packed,planned').gte('day',from).order('day').range(o,o+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;o+=1000}
+ const p={};all.forEach(r=>{const e=((p[r.day]??={e:{}}).e[r.line_key]??={});if(r.packed!=null)e.d=r.packed;if(r.planned!=null)e.p=r.planned});prod=p;loadedFrom=from}
+async function loadAll(){try{await loadPlan();await loadProd();if(!plan)$('src').textContent='No plan uploaded yet.';render()}catch(e){console.warn(e);$('src').textContent='Could not load data ('+(e.message||e.code)+').'}}
+const soon=()=>{clearTimeout(tmo);tmo=setTimeout(loadAll,800)};
+async function setUser(u){
+ if(u?.id===user?.id&&(role||!u))return;
+ user=u;role=null;
+ if(!u){plan=null;prod={};if(chan){sb.removeChannel(chan);chan=null}$('who').textContent='';$('out').hidden=true;route();return}
+ const {data}=await sb.from('profiles').select('role').eq('id',u.id).maybeSingle();
+ role=data?.role||'viewer';
+ $('who').textContent=u.email+' · '+role;$('out').hidden=false;
+ $('upb').disabled=!isAdmin();$('con').textContent=isAdmin()?'':'Only admins can upload the plan.';
+ route();await loadAll();
+ chan=sb.channel('hon').on('postgres_changes',{event:'*',schema:'public',table:'prod_entry'},soon).on('postgres_changes',{event:'INSERT',schema:'public',table:'plan_upload'},soon).subscribe();
+}
+$('ed').addEventListener('change',()=>{if(user&&loadedFrom&&$('ed').value<loadedFrom)loadProd($('ed').value).then(render)});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lb').disabled=true;const {error}=await sb.auth.signInWithOtp({email:$('le').value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$('lm').textContent=error?'Could not send the link: '+error.message:'Check your email for the sign-in link (look in spam too).';$('lb').disabled=false});
+$('out').addEventListener('click',()=>sb.auth.signOut());
+setInterval(()=>{if(user&&!document.hidden&&!Object.keys(edits).length)loadAll()},120000);
+document.addEventListener('visibilitychange',()=>{if(user&&!document.hidden&&!Object.keys(edits).length)loadAll()});
+if(!sb){route();$('v-login').hidden=false;$('lf').innerHTML='<h2>Not set up yet</h2><p>Fill in the Supabase URL and key in config.js.</p>'}
+else{sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>setUser(s?.user||null),0)});sb.auth.getSession().then(({data})=>setUser(data.session?.user||null))}
 }</script>
 </body></html>
