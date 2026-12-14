@@ -228,7 +228,7 @@ function renderEntry(L){
 }
 
 /* ---------- navigation ---------- */
-function route(){const h=location.hash.slice(1);view=!user?'login':['dashboard','entry','upload'].includes(h)?h:'dashboard';for(const v of ['login','dashboard','entry','upload'])$('v-'+v).hidden=v!==view;document.querySelector('nav').hidden=!user;$('kpis').hidden=!user;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+function route(){const h=location.hash.slice(1);view=!user?'login':['dashboard','entry','upload'].includes(h)?h:'dashboard';for(const v of ['login','dashboard','entry','upload'])$('v-'+v).hidden=v!==view;document.querySelector('nav').hidden=!user;if(!user)$('src').textContent='Sign in to see the plan.';$('kpis').hidden=!user;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
 addEventListener('hashchange',route);
 
 /* ---------- events ---------- */
