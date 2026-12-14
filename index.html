@@ -58,6 +58,10 @@ tr.sub td{background:var(--soft);font-size:14px}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
 .t-late{color:var(--red)}.t-d7{color:var(--amb)}.t-d15{color:var(--mut)}.t-ok{color:var(--ok)}.t-done{color:var(--ok)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.dsearch{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.dsearch input{flex:1 1 320px;max-width:560px;border:0;font-size:17px}
+.dsearch span{font-size:14px;color:#cfe0ef}
+.dsearch span b{color:#fff}
 .chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .heat td.c{background:color-mix(in srgb,var(--sky) var(--p),transparent)}
@@ -90,6 +94,7 @@ ol{padding-left:20px}
 <header><div class="w">
 <h1>Order dashboard</h1>
 <p class="sub" id="src">Loading plan…</p>
+<div class="dsearch" id="dsw"><input type="search" id="dq" placeholder="Search PO, buyer, grade, variety, brand, HON CT, destination…" aria-label="Search the dashboard" autocomplete="off"><span id="dqn" role="status"></span></div>
 <div class="kpis" id="kpis"></div>
 <nav><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#entry" data-v="entry">Daily production entry</a><a href="#upload" data-v="upload">Update plan (Excel)</a><span id="who"></span><button id="out" class="link" type="button" hidden>Sign out</button></nav>
 </div></header>
@@ -168,6 +173,7 @@ let plan=null,prod={},db=null,view='dashboard',rf='all',mt='oc',msel=null;
 let edits={};
 
 /* ---------- calculations ---------- */
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 function lines(){
  if(!plan)return [];
  const T=today();
@@ -190,19 +196,24 @@ const tag=s=>`<span class="tag t-${s}">${STL[s]}</span>`;
 function monthOrder(L){const ms=[...new Set(L.map(r=>r.m))];const s0=CAL.indexOf(L.find(r=>CAL.includes(r.m))?.m);const pos=m=>{const i=CAL.indexOf(m);return i<0?99:(i-s0+12)%12};return ms.sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b))}
 const isBT=ct=>/BT/i.test(ct);
 const ctCmp=(a,b)=>(isBT(a)-isBT(b))||((parseFloat(a)||9999)-(parseFloat(b)||9999))||a.localeCompare(b);
-function dayTot(d,key){const doc=prod[d];if(!doc||!doc.e)return {c:0,h:0};let c=0,h=0;const by={};(plan?.rows||[]).forEach(r=>by[r.k]=r);for(const [k,v] of Object.entries(doc.e)){const n=+v[key]||0;if(!n)continue;c+=n;const r=by[k];if(r&&r.np>0)h+=n*r.q/r.np}return {c,h}}
+function dayTot(d,key,only){const doc=prod[d];if(!doc||!doc.e)return {c:0,h:0};let c=0,h=0;const by={};(plan?.rows||[]).forEach(r=>by[r.k]=r);for(const [k,v] of Object.entries(doc.e)){if(only&&!only.has(k))continue;const n=+v[key]||0;if(!n)continue;c+=n;const r=by[k];if(r&&r.np>0)h+=n*r.q/r.np}return {c,h}}
 
 /* ---------- render ---------- */
 function render(){
  $('noplan').hidden=!!plan;
- const L=lines(),T=today(),open_=L.filter(r=>r.st!=='done');
+ const AL=lines(),T=today(),qq=view==='dashboard'?$('dq').value.trim().toUpperCase():'';
+ const qw=qq.split(/\s+/).filter(Boolean);
+ const L=qw.length?AL.filter(r=>{const t=[r.po,r.b,r.br,r.g,r.v,r.p,r.ct,r.m,r.s,r.de].join(' ').toUpperCase();return qw.every(w=>t.includes(w))}):AL;
+ const only=qw.length?new Set(L.map(r=>r.k)):null,open_=L.filter(r=>r.st!=='done');
+ $('dsw').hidden=view!=='dashboard'||!plan;
+ $('dqn').innerHTML=qw.length?(L.length?`Showing <b>${pl(new Set(L.map(r=>r.po)).size,'PO')}</b> · ${L.length} lines matching “${esc($('dq').value.trim())}”`:`No orders match “${esc($('dq').value.trim())}”`):'';
  const sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
  const late=open_.filter(r=>r.st==='late');
- const tdy=dayTot(T,'d'),tmr=dayTot(addD(T,1),'p');
+ const tdy=dayTot(T,'d',only),tmr=dayTot(addD(T,1),'p',only);
  const pos=a=>new Set(a.map(r=>r.po)).size;
  const oc=sum(L,r=>r.oc||0),pend=sum(L,r=>r.pend),pkd=Math.max(0,oc-pend),wk=open_.filter(r=>r.days!=null&&r.days>=0&&r.days<=7);
  $('kpis').innerHTML=[
-  [pos(open_),'Open POs','of '+pos(L)+' POs in the plan'],
+  [pos(open_),'Open POs','of '+pl(pos(L),'PO')+' in the plan'],
   [f0(oc),'Cases ordered',L.length+' order lines'],
   [(oc?Math.round(pkd/oc*100):0)+'%','Packed',f0(pkd)+' cs packed'],
   [f0(pend),'Cases still to pack',open_.length+' open lines'],
@@ -211,10 +222,10 @@ function render(){
   [f0(tdy.c),'Cases packed today','plan tomorrow: '+f0(tmr.c)+' cs']
  ].map(([b,s,sm,c])=>`<div class="k ${c||''}"><b>${b}</b><span>${esc(s)}</span><small>${esc(sm)}</small></div>`).join('');
  if(plan){const last=Object.keys(prod).filter(d=>prod[d].e&&Object.values(prod[d].e).some(v=>+v.d)).sort().pop();$('src').textContent=`Plan uploaded ${fd(plan.asof)} from ${plan.file||'Excel'} · ${plan.rows.length} lines · last production entry ${last?fd(last):'none yet'}`}
- if(view==='dashboard')renderDash(L,open_);
+ if(view==='dashboard')renderDash(L,open_,only);
  if(view==='entry')renderEntry(L);
 }
-function renderDash(L,open_){
+function renderDash(L,open_,only){
  const T=today(),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
  const lab=m=>m==='(blank)'?'No month':m[0]+m.slice(1).toLowerCase();
  const MS=monthOrder(L),pct=(o,p)=>o?Math.round(Math.max(0,o-p)/o*100):0;
@@ -248,7 +259,7 @@ function renderDash(L,open_){
  $('risk').innerHTML=`<thead><tr><th class="l">Ship date</th><th>Days</th><th class="l">Buyer</th><th class="l">PO</th><th class="l">Item</th><th>To pack cs</th><th class="l">Status</th></tr></thead><tbody>`+(RK.map(r=>`<tr><td class="l">${fd(r.sd)}</td><td>${r.days<0?r.days:'+'+r.days}</td><td class="l">${esc(r.b)}</td><td class="l">${esc(r.po)}</td><td class="l wrap">${esc(r.g)} · ${esc(r.p)}</td><td>${f0(r.pend)}</td><td class="l">${tag(r.st)}</td></tr>`).join('')||'<tr><td colspan="7" class="l">Nothing at risk in this window.</td></tr>')+'</tbody>';
  // daily packing (cases)
  const ds=[];for(let i=-13;i<=1;i++)ds.push(addD(T,i));
- const tv=ds.map(d=>({d,a:dayTot(d,'d').c,p:dayTot(d,'p').c}));const tm=Math.max(1e-9,...tv.map(x=>Math.max(x.a,x.p)));
+ const tv=ds.map(d=>({d,a:dayTot(d,'d',only).c,p:dayTot(d,'p',only).c}));const tm=Math.max(1e-9,...tv.map(x=>Math.max(x.a,x.p)));
  $('trend').innerHTML=tv.some(x=>x.a||x.p)?tv.map(x=>`<div class="trow"><span>${x.d===T?'<b>Today</b>':x.d===addD(T,1)?'<b>Tomorrow</b>':fd(x.d)}</span><div class="tb"><i style="width:${(x.a/tm*100).toFixed(1)}%"></i><i class="p" style="width:${(x.p/tm*100).toFixed(1)}%"></i></div><span>${f0(x.a)} / ${f0(x.p)} cs</span></div>`).join(''):'<div class="empty">No packing entered yet. Use the <a href="#entry">Daily production entry</a> tab.</div>';
  // HON by count x month (only HON section)
  const hm=monthOrder(open_),cts=[...new Set(open_.map(r=>r.ct))].sort(ctCmp),H={};let hx=0;
@@ -284,6 +295,7 @@ $('rchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c
 $('ed').value=today();
 ['ed','eb','eall'].forEach(id=>$(id).addEventListener('change',render));
 $('es').addEventListener('input',render);
+$('dq').addEventListener('input',()=>{msel=null;render()});
 $('etab').addEventListener('input',e=>{const i=e.target.closest('input.n');if(!i)return;const [d,k,f]=i.dataset.id.split('|');const cur=prod[d]?.e?.[k]?.[f]??'';const v=i.value.trim();if(String(cur)===v)delete edits[i.dataset.id];else edits[i.dataset.id]=v;i.classList.toggle('ch',edits[i.dataset.id]!=null);$('esave').disabled=!Object.keys(edits).length||!canEnter();$('msg').textContent=Object.keys(edits).length?Object.keys(edits).length+' unsaved change(s)':''});
 $('esave').addEventListener('click',async()=>{
  const bad=Object.entries(edits).find(([,v])=>v!==''&&!(+v>=0));if(bad){$('msg').textContent='Use numbers of 0 or more only.';return}
