@@ -85,6 +85,9 @@ ol{padding-left:20px}
 <section><div class="hd"><div><h2>Buyer pipeline</h2><p class="note">Open order lines per buyer. Tap a buyer to see its POs.</p></div></div>
 <div class="scroll"><table id="buyers"></table></div></section>
 
+<section><div class="hd"><div><h2>Month-wise orders</h2><p class="note">Orders by planned month. Tap a month to see its buyers.</p></div></div>
+<div class="scroll"><table id="months"></table></div></section>
+
 <section><div class="hd"><div><h2>Ship-date risk</h2><p class="note">Lines still to pack, by ship date (our EDD, else supplier EDD).</p></div>
 <div class="chips" id="rchips"></div></div>
 <div class="scroll"><table id="risk" class="stack"></table></div></section>
@@ -135,7 +138,7 @@ const dd=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const fd=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'–';
 const CAL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 
-let plan=null,prod={},db=null,view='dashboard',rf='all',open=new Set();
+let plan=null,prod={},db=null,view='dashboard',rf='all',open=new Set(),openM=new Set();
 let edits={};
 
 /* ---------- calculations ---------- */
@@ -194,6 +197,18 @@ function renderDash(L,open_){
  const tot=a=>a.reduce((s,b)=>s+b,0);
  h+=`</tbody><tfoot><tr><td class="l">All buyers</td><td>${new Set(L.map(r=>r.po)).size}</td><td>${f0(tot(bl.map(b=>b.oc)))}</td><td>${f0(tot(bl.map(b=>b.pend)))}</td><td></td><td>${f2(tot(bl.map(b=>b.ph)))}</td><td></td><td></td></tr></tfoot>`;
  $('buyers').innerHTML=h;
+ // months
+ const MS=monthOrder(L),MM={};
+ L.forEach(r=>{const m=MM[r.m]||(MM[r.m]={po:new Set(),n:0,oc:0,pend:0,ph:0,next:null,late:0,by:{}});m.po.add(r.po);m.n++;m.oc+=r.oc||0;m.pend+=r.pend;m.ph+=r.ph;if(r.st!=='done'){if(r.sd&&(!m.next||r.sd<m.next))m.next=r.sd;if(r.st==='late')m.late++}
+  const b=m.by[r.b]||(m.by[r.b]={po:new Set(),n:0,oc:0,pend:0,ph:0,next:null});b.po.add(r.po);b.n++;b.oc+=r.oc||0;b.pend+=r.pend;b.ph+=r.ph;if(r.st!=='done'&&r.sd&&(!b.next||r.sd<b.next))b.next=r.sd});
+ const pc=(oc,pend)=>oc?Math.max(0,Math.min(100,100*(oc-pend)/oc)):100;
+ const bar=(oc,pend)=>{const v=pc(oc,pend);return `<div class="bar" title="${v.toFixed(0)}% packed"><i style="width:${v.toFixed(1)}%"></i></div>`};
+ let mh=`<thead><tr><th class="l">Month</th><th>POs</th><th>Lines</th><th>Ordered cs</th><th>To pack cs</th><th class="l">Packed</th><th>Pending HON</th><th>Next ship</th><th>Late lines</th></tr></thead><tbody>`;
+ MS.forEach(k=>{const m=MM[k],o=openM.has(k),lab=k==='(blank)'?'No month':k[0]+k.slice(1).toLowerCase();
+  mh+=`<tr class="click" data-m="${esc(k)}" tabindex="0" aria-expanded="${o}"><td class="l"><b>${o?'▾':'▸'} ${esc(lab)}</b></td><td>${m.po.size}</td><td>${m.n}</td><td>${f0(m.oc)}</td><td>${f0(m.pend)}</td><td class="l">${bar(m.oc,m.pend)}</td><td><b>${f2(m.ph)}</b></td><td>${fd(m.next)}</td><td>${m.late?`<span class="tag t-late">${m.late}</span>`:'–'}</td></tr>`;
+  if(o)Object.entries(m.by).sort((a,b)=>b[1].ph-a[1].ph).forEach(([bn,b])=>{mh+=`<tr class="sub"><td class="l">${esc(bn||'(no buyer)')}</td><td>${b.po.size}</td><td>${b.n}</td><td>${f0(b.oc)}</td><td>${f0(b.pend)}</td><td class="l">${bar(b.oc,b.pend)}</td><td>${f2(b.ph)}</td><td>${fd(b.next)}</td><td></td></tr>`})});
+ mh+=`</tbody><tfoot><tr><td class="l">All months</td><td>${new Set(L.map(r=>r.po)).size}</td><td>${L.length}</td><td>${f0(L.reduce((s,r)=>s+(r.oc||0),0))}</td><td>${f0(L.reduce((s,r)=>s+r.pend,0))}</td><td></td><td>${f2(L.reduce((s,r)=>s+r.ph,0))}</td><td></td><td></td></tr></tfoot>`;
+ $('months').innerHTML=mh;
  // risk
  const cnt={late:0,d7:0,d15:0};open_.forEach(r=>{if(cnt[r.st]!=null)cnt[r.st]++});
  $('rchips').innerHTML=[['all','Next 15 days + late'],['late',`Late (${cnt.late})`],['d7',`≤ 7 days (${cnt.d7})`],['d15',`8–15 days (${cnt.d15})`]].map(([k,t])=>`<button class="chip" data-r="${k}" aria-pressed="${rf===k}">${t}</button>`).join('');
@@ -233,6 +248,8 @@ addEventListener('hashchange',route);
 
 /* ---------- events ---------- */
 $('buyers').addEventListener('click',e=>{const t=e.target.closest('tr.click');if(!t)return;const b=t.dataset.b;open.has(b)?open.delete(b):open.add(b);render()});
+$('months').addEventListener('click',e=>{const t=e.target.closest('tr.click');if(!t)return;const m=t.dataset.m;openM.has(m)?openM.delete(m):openM.add(m);render()});
+$('months').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('tr.click');if(t){e.preventDefault();t.click()}}});
 $('buyers').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('tr.click');if(t){e.preventDefault();t.click()}}});
 $('rchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;rf=c.dataset.r;render()});
 $('ed').value=today();
