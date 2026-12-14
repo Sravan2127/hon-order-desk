@@ -97,5 +97,14 @@ select l.k as line_key, l.b as buyer, l.po, l.g as grade, l.v as variety, l.p as
 from l left join public.prod_entry e on e.line_key = l.k and e.day >= l.asof
 group by l.k,l.b,l.po,l.g,l.v,l.p,l.ct,l.m,l.sd,l.oc,l.np,l.q;
 
--- 7. After you sign in once, make yourself admin (change the email):
+-- 7. API access (the project does not grant table access to the API automatically).
+--    Row level security above still decides which rows and actions are allowed.
+grant usage on schema public to authenticated;
+grant select on public.profiles, public.plan_upload, public.prod_entry, public.v_hon_lines to authenticated;
+grant insert on public.plan_upload to authenticated;
+grant insert, update on public.prod_entry to authenticated;
+grant execute on function public.my_role() to authenticated;
+revoke all on public.profiles, public.plan_upload, public.prod_entry, public.v_hon_lines from anon;
+
+-- 8. After you sign in once, make yourself admin (change the email):
 -- update public.profiles set role = 'admin' where email = 'you@penverproducts.com';
