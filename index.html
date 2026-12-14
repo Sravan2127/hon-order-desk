@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HON order desk</title>
+<title>Order dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#10223a,#fff);--line:light-dark(#dbe6ef,#1f3550);--soft:light-dark(#f2f8fc,#102238);--acc:#ff7a1a;--sky:#4fb3e8;--mut:light-dark(#4a5d75,#9fb3c8);--red:light-dark(#c62828,#ff8a80);--amb:light-dark(#a35a00,#ffb74d);--ok:light-dark(#1b6e3a,#7ad39a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--band:light-dark(#10223a,#08121f);--bandink:#fff;--pk:light-dark(#1f6fa8,#4fb3e8);--op:light-dark(#cfe6f6,#1d3a57);--line:light-dark(#dbe6ef,#1f3550);--soft:light-dark(#f2f8fc,#102238);--acc:#ff7a1a;--sky:#4fb3e8;--mut:light-dark(#4a5d75,#9fb3c8);--red:light-dark(#c62828,#ff8a80);--amb:light-dark(#a35a00,#ffb74d);--ok:light-dark(#1b6e3a,#7ad39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -15,15 +15,16 @@ h1{font:600 clamp(30px,5vw,44px)/1.05 Outfit,sans-serif;margin:0 0 6px}
 h2{font:600 22px/1.2 Outfit,sans-serif;margin:0 0 4px}
 .sub{margin:0 0 16px;font-size:14px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:inherit;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
+nav a{color:#cfe0ef;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #who{margin-left:auto;align-self:center;font-size:13px}
 .link{background:none;border:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 12px}
 .login{max-width:440px;margin:24px auto;display:grid;gap:12px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}
-.k{background:light-dark(#ffffffcc,#0b172699);border-radius:10px;padding:10px 14px}
+.k{background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 16px}
 .k b{display:block;font:600 28px/1.1 Outfit,sans-serif}
-.k span{font-size:13px}
+.k span{font-size:13px;color:var(--mut)}
+.k small{display:block;font-size:12px;color:var(--mut)}
 .k.hot b{color:light-dark(#b3261e,#ff8a80)}
 main{padding:22px 0 48px}
 section{margin:0 0 36px}
@@ -37,6 +38,21 @@ thead th{font-size:13px;font-weight:600;color:var(--mut);background:var(--soft)}
 tfoot td{font-weight:600;border-top:2px solid var(--ink)}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 tr.sub td{background:var(--soft);font-size:14px}
+.chart{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 230px;gap:12px;align-items:center;font-size:14px}
+.bl{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:18px;background:none}
+.bt .o{display:block;height:100%;background:var(--op);border-radius:3px;overflow:hidden}
+.bt .o i{display:block;height:100%;background:var(--pk)}
+.bv{color:var(--mut)}.bv b{color:var(--ink)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.mx td.c{cursor:pointer;background:color-mix(in srgb,var(--sky) var(--p),transparent)}
+.mx td.c:hover{outline:2px solid var(--pk);outline-offset:-2px}
+.mx td.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.mx td small{display:block;font-size:11px;color:var(--mut)}
+.mx td.tot{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:70px}
 .bar i{display:block;height:100%;background:var(--sky)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
@@ -69,10 +85,10 @@ input.n.ch{border-color:var(--acc);border-width:2px}
 [hidden]{display:none!important}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:24px;background:var(--soft)}
 ol{padding-left:20px}
-@media(max-width:600px){table{font-size:13px}.trow{grid-template-columns:70px minmax(0,1fr) 90px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(max-width:600px){.brow{grid-template-columns:90px minmax(0,1fr);}.brow .bv{grid-column:1/-1;font-size:13px}table{font-size:13px}.trow{grid-template-columns:70px minmax(0,1fr) 90px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="w">
-<h1>HON order desk</h1>
+<h1>Order dashboard</h1>
 <p class="sub" id="src">Loading plan…</p>
 <div class="kpis" id="kpis"></div>
 <nav><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#entry" data-v="entry">Daily production entry</a><a href="#upload" data-v="upload">Update plan (Excel)</a><span id="who"></span><button id="out" class="link" type="button" hidden>Sign out</button></nav>
@@ -82,22 +98,32 @@ ol{padding-left:20px}
 
 <div id="v-dashboard">
 <div id="noplan" class="empty" hidden>No plan loaded yet. Open <a href="#upload">Update plan (Excel)</a> and upload the latest Total Orders Details file.</div>
-<section><div class="hd"><div><h2>Buyer pipeline</h2><p class="note">Open order lines per buyer. Tap a buyer to see its POs.</p></div></div>
-<div class="scroll"><table id="buyers"></table></div></section>
 
-<section><div class="hd"><div><h2>Month-wise orders</h2><p class="note">Orders by planned month. Tap a month to see its buyers.</p></div></div>
-<div class="scroll"><table id="months"></table></div></section>
+<section><div class="hd"><div><h2>Buyer × month</h2><p class="note">Order quantity per buyer and planned month. Darker cells hold more. Tap any number to list its POs.</p></div>
+<div class="chips" id="mchips"></div></div>
+<div class="scroll"><table id="mx" class="mx"></table></div>
+<div id="mdet" hidden><div class="hd" style="margin-top:16px"><h2 id="mdt"></h2><button class="btn2" id="mclose" type="button">Close list</button></div><div class="scroll"><table id="mdl" class="stack"></table></div></div>
+</section>
 
-<section><div class="hd"><div><h2>Ship-date risk</h2><p class="note">Lines still to pack, by ship date (our EDD, else supplier EDD).</p></div>
+<div class="two">
+<section><div class="hd"><div><h2>Orders by month</h2><p class="note">Cases ordered and how much is already packed.</p></div>
+<div class="key"><span><i style="background:var(--pk)"></i>Packed</span><span><i style="background:var(--op)"></i>Still to pack</span></div></div>
+<div class="chart" id="mchart"></div></section>
+<section><div class="hd"><div><h2>Orders by buyer</h2><p class="note">Largest buyers first.</p></div>
+<div class="key"><span><i style="background:var(--pk)"></i>Packed</span><span><i style="background:var(--op)"></i>Still to pack</span></div></div>
+<div class="chart" id="bchart"></div></section>
+</div>
+
+<section><div class="hd"><div><h2>Shipments at risk</h2><p class="note">Order lines not fully packed, by ship date (our EDD, else supplier EDD).</p></div>
 <div class="chips" id="rchips"></div></div>
 <div class="scroll"><table id="risk" class="stack"></table></div></section>
 
-<section><div class="hd"><div><h2>Pending HON by count and month</h2><p class="note">Req. HON QTY still to produce. Per-day row = month total ÷ 26 working days, as in the HON REQ sheet.</p></div></div>
-<div class="scroll"><table id="heat" class="heat"></table></div></section>
-
-<section><div class="hd"><div><h2>Daily production</h2><p class="note">HON packed per day from the entry form, against the plan entered the day before.</p></div>
+<section><div class="hd"><div><h2>Daily packing</h2><p class="note">Cases packed per day from the entry form, against the plan entered the day before.</p></div>
 <div class="legend"><span><i></i>Packed</span><span><i class="p"></i>Planned</span></div></div>
 <div class="trend" id="trend"></div></section>
+
+<section><div class="hd"><div><h2>HON requirement by count and month</h2><p class="note">Req. HON QTY still to produce. Per-day row = month total ÷ 26 working days, as in the HON REQ sheet.</p></div></div>
+<div class="scroll"><table id="heat" class="heat"></table></div></section>
 </div>
 
 <div id="v-entry" hidden>
@@ -138,7 +164,7 @@ const dd=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
 const fd=s=>s?pd(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'–';
 const CAL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 
-let plan=null,prod={},db=null,view='dashboard',rf='all',open=new Set(),openM=new Set();
+let plan=null,prod={},db=null,view='dashboard',rf='all',mt='oc',msel=null;
 let edits={};
 
 /* ---------- calculations ---------- */
@@ -171,63 +197,67 @@ function render(){
  $('noplan').hidden=!!plan;
  const L=lines(),T=today(),open_=L.filter(r=>r.st!=='done');
  const sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
- const late=open_.filter(r=>r.st==='late'),d7=open_.filter(r=>r.st==='d7');
+ const late=open_.filter(r=>r.st==='late');
  const tdy=dayTot(T,'d'),tmr=dayTot(addD(T,1),'p');
+ const pos=a=>new Set(a.map(r=>r.po)).size;
+ const oc=sum(L,r=>r.oc||0),pend=sum(L,r=>r.pend),pkd=Math.max(0,oc-pend),wk=open_.filter(r=>r.days!=null&&r.days>=0&&r.days<=7);
  $('kpis').innerHTML=[
-  [f2(sum(open_,r=>r.ph)),'Pending HON, '+open_.length+' open lines'],
-  [f2(sum(d7,r=>r.ph)),'HON due in 7 days ('+d7.length+' lines)'],
-  [f2(sum(late,r=>r.ph)),'HON on late lines ('+late.length+')',late.length?'hot':''],
-  [f2(tdy.h),'HON packed today ('+f0(tdy.c)+' cs)'],
-  [f2(tmr.h),'HON planned tomorrow ('+f0(tmr.c)+' cs)']
- ].map(([b,s,c])=>`<div class="k ${c||''}"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+  [pos(open_),'Open POs','of '+pos(L)+' POs in the plan'],
+  [f0(oc),'Cases ordered',L.length+' order lines'],
+  [(oc?Math.round(pkd/oc*100):0)+'%','Packed',f0(pkd)+' cs packed'],
+  [f0(pend),'Cases still to pack',open_.length+' open lines'],
+  [pos(wk),'POs shipping in 7 days',f0(sum(wk,r=>r.pend))+' cs to pack'],
+  [pos(late),'POs past ship date',late.length+' lines, '+f0(sum(late,r=>r.pend))+' cs',late.length?'hot':''],
+  [f0(tdy.c),'Cases packed today','plan tomorrow: '+f0(tmr.c)+' cs']
+ ].map(([b,s,sm,c])=>`<div class="k ${c||''}"><b>${b}</b><span>${esc(s)}</span><small>${esc(sm)}</small></div>`).join('');
  if(plan){const last=Object.keys(prod).filter(d=>prod[d].e&&Object.values(prod[d].e).some(v=>+v.d)).sort().pop();$('src').textContent=`Plan uploaded ${fd(plan.asof)} from ${plan.file||'Excel'} · ${plan.rows.length} lines · last production entry ${last?fd(last):'none yet'}`}
  if(view==='dashboard')renderDash(L,open_);
  if(view==='entry')renderEntry(L);
 }
 function renderDash(L,open_){
- // buyers
- const B={};
- L.forEach(r=>{const b=B[r.b]||(B[r.b]={b:r.b,po:new Set(),oc:0,pk:0,np:0,pend:0,ph:0,next:null,late:0,rows:[]});b.po.add(r.po);b.oc+=r.oc||0;b.np+=r.np||0;b.pend+=r.pend;b.ph+=r.ph;b.rows.push(r);if(r.st!=='done'){if(r.sd&&(!b.next||r.sd<b.next))b.next=r.sd;if(r.st==='late')b.late++}});
- const bl=Object.values(B).sort((a,b)=>b.ph-a.ph);
- const worst=b=>{const s=b.rows.filter(r=>r.st!=='done').map(r=>r.st);return s.includes('late')?'late':s.includes('d7')?'d7':s.includes('d15')?'d15':s.length?'ok':'done'};
- let h=`<thead><tr><th class="l">Buyer</th><th>POs</th><th>Ordered cs</th><th>To pack cs</th><th class="l">Packed</th><th>Pending HON</th><th>Next ship</th><th class="l">Status</th></tr></thead><tbody>`;
- bl.forEach(b=>{const pct=b.oc?Math.min(100,100*(b.oc-b.pend)/b.oc):100;const o=open.has(b.b);
-  h+=`<tr class="click" data-b="${esc(b.b)}" tabindex="0" aria-expanded="${o}"><td class="l"><b>${o?'▾':'▸'} ${esc(b.b||'(no buyer)')}</b></td><td>${b.po.size}</td><td>${f0(b.oc)}</td><td>${f0(b.pend)}</td><td class="l"><div class="bar" title="${pct.toFixed(0)}% packed"><i style="width:${pct.toFixed(1)}%"></i></div></td><td><b>${f2(b.ph)}</b></td><td>${fd(b.next)}</td><td class="l">${tag(worst(b))}</td></tr>`;
-  if(o)b.rows.slice().sort((x,y)=>(x.sd||'9')<(y.sd||'9')?-1:1).forEach(r=>{h+=`<tr class="sub"><td class="l">PO ${esc(r.po)}</td><td class="l" colspan="2">${esc(r.g)} · ${esc(r.v)} · ${esc(r.p)}</td><td>${f0(r.pend)}</td><td class="l">CT ${esc(r.ct)}</td><td>${f2(r.ph)}</td><td>${fd(r.sd)}</td><td class="l">${tag(r.st)}</td></tr>`})});
- const tot=a=>a.reduce((s,b)=>s+b,0);
- h+=`</tbody><tfoot><tr><td class="l">All buyers</td><td>${new Set(L.map(r=>r.po)).size}</td><td>${f0(tot(bl.map(b=>b.oc)))}</td><td>${f0(tot(bl.map(b=>b.pend)))}</td><td></td><td>${f2(tot(bl.map(b=>b.ph)))}</td><td></td><td></td></tr></tfoot>`;
- $('buyers').innerHTML=h;
- // months
- const MS=monthOrder(L),MM={};
- L.forEach(r=>{const m=MM[r.m]||(MM[r.m]={po:new Set(),n:0,oc:0,pend:0,ph:0,next:null,late:0,by:{}});m.po.add(r.po);m.n++;m.oc+=r.oc||0;m.pend+=r.pend;m.ph+=r.ph;if(r.st!=='done'){if(r.sd&&(!m.next||r.sd<m.next))m.next=r.sd;if(r.st==='late')m.late++}
-  const b=m.by[r.b]||(m.by[r.b]={po:new Set(),n:0,oc:0,pend:0,ph:0,next:null});b.po.add(r.po);b.n++;b.oc+=r.oc||0;b.pend+=r.pend;b.ph+=r.ph;if(r.st!=='done'&&r.sd&&(!b.next||r.sd<b.next))b.next=r.sd});
- const pc=(oc,pend)=>oc?Math.max(0,Math.min(100,100*(oc-pend)/oc)):100;
- const bar=(oc,pend)=>{const v=pc(oc,pend);return `<div class="bar" title="${v.toFixed(0)}% packed"><i style="width:${v.toFixed(1)}%"></i></div>`};
- let mh=`<thead><tr><th class="l">Month</th><th>POs</th><th>Lines</th><th>Ordered cs</th><th>To pack cs</th><th class="l">Packed</th><th>Pending HON</th><th>Next ship</th><th>Late lines</th></tr></thead><tbody>`;
- MS.forEach(k=>{const m=MM[k],o=openM.has(k),lab=k==='(blank)'?'No month':k[0]+k.slice(1).toLowerCase();
-  mh+=`<tr class="click" data-m="${esc(k)}" tabindex="0" aria-expanded="${o}"><td class="l"><b>${o?'▾':'▸'} ${esc(lab)}</b></td><td>${m.po.size}</td><td>${m.n}</td><td>${f0(m.oc)}</td><td>${f0(m.pend)}</td><td class="l">${bar(m.oc,m.pend)}</td><td><b>${f2(m.ph)}</b></td><td>${fd(m.next)}</td><td>${m.late?`<span class="tag t-late">${m.late}</span>`:'–'}</td></tr>`;
-  if(o)Object.entries(m.by).sort((a,b)=>b[1].ph-a[1].ph).forEach(([bn,b])=>{mh+=`<tr class="sub"><td class="l">${esc(bn||'(no buyer)')}</td><td>${b.po.size}</td><td>${b.n}</td><td>${f0(b.oc)}</td><td>${f0(b.pend)}</td><td class="l">${bar(b.oc,b.pend)}</td><td>${f2(b.ph)}</td><td>${fd(b.next)}</td><td></td></tr>`})});
- mh+=`</tbody><tfoot><tr><td class="l">All months</td><td>${new Set(L.map(r=>r.po)).size}</td><td>${L.length}</td><td>${f0(L.reduce((s,r)=>s+(r.oc||0),0))}</td><td>${f0(L.reduce((s,r)=>s+r.pend,0))}</td><td></td><td>${f2(L.reduce((s,r)=>s+r.ph,0))}</td><td></td><td></td></tr></tfoot>`;
- $('months').innerHTML=mh;
+ const T=today(),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
+ const lab=m=>m==='(blank)'?'No month':m[0]+m.slice(1).toLowerCase();
+ const MS=monthOrder(L),pct=(o,p)=>o?Math.round(Math.max(0,o-p)/o*100):0;
+ const agg=()=>({oc:0,pend:0,po:new Set(),n:0,late:0,next:null});
+ const add=(a,r)=>{a.oc+=r.oc||0;a.pend+=r.pend;a.po.add(r.po);a.n++;if(r.st==='late')a.late++;if(r.st!=='done'&&r.sd&&(!a.next||r.sd<a.next))a.next=r.sd};
+ const MM={},BB={},C={},TT=agg();
+ L.forEach(r=>{add(MM[r.m]??=agg(),r);add(BB[r.b]??=agg(),r);add(C[r.b+'\u0001'+r.m]??=agg(),r);add(TT,r)});
+ const BS=Object.keys(BB).sort((a,b)=>BB[b].oc-BB[a].oc);
+ // buyer x month matrix
+ const MT={oc:['Cases ordered',a=>a.oc,f0],pend:['Cases to pack',a=>a.pend,f0],po:['Number of POs',a=>a.po.size,String]};
+ $('mchips').innerHTML=Object.entries(MT).map(([k,[t]])=>`<button class="chip" data-mt="${k}" aria-pressed="${mt===k}">${t}</button>`).join('');
+ const [,val,fmt]=MT[mt];let mxv=0;Object.values(C).forEach(a=>mxv=Math.max(mxv,val(a)));
+ const cell=(b,m,a,cls)=>{const v=a?val(a):0,sel=msel&&msel.b===b&&msel.m===m?' sel':'';if(!v)return `<td class="${cls}">–</td>`;return `<td class="${cls}${sel}" data-b="${esc(b)}" data-m="${esc(m)}" style="--p:${cls==='c'&&mxv?(v/mxv*60).toFixed(0):0}%">${fmt(v)}${mt==='oc'?`<small>${pct(a.oc,a.pend)}% packed</small>`:''}</td>`};
+ let h=`<thead><tr><th class="l">Buyer</th>${MS.map(m=>`<th>${esc(lab(m))}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
+ BS.forEach(b=>{h+=`<tr><td class="l"><b>${esc(b||'(no buyer)')}</b></td>${MS.map(m=>cell(b,m,C[b+'\u0001'+m],'c')).join('')}${cell(b,'',BB[b],'c tot')}</tr>`});
+ h+=`</tbody><tfoot><tr><td class="l">All buyers</td>${MS.map(m=>cell('',m,MM[m],'c tot')).join('')}${cell('','',TT,'c tot')}</tr></tfoot>`;
+ $('mx').innerHTML=h;
+ // drill-down list
+ $('mdet').hidden=!msel;
+ if(msel){const R_=L.filter(r=>(!msel.b||r.b===msel.b)&&(!msel.m||r.m===msel.m)).sort((x,y)=>(x.sd||'9')<(y.sd||'9')?-1:1);
+  $('mdt').textContent=`${msel.b||'All buyers'} · ${msel.m?lab(msel.m):'All months'} · ${new Set(R_.map(r=>r.po)).size} POs`;
+  $('mdl').innerHTML=`<thead><tr><th class="l">PO</th><th class="l">Buyer</th><th class="l">Item</th><th class="l">Ship date</th><th>Ordered cs</th><th>To pack cs</th><th class="l">Packed</th><th class="l">Status</th></tr></thead><tbody>`+R_.map(r=>`<tr><td class="l">${esc(r.po)}</td><td class="l">${esc(r.b)}</td><td class="l wrap">${esc(r.g)} · ${esc(r.v)} · ${esc(r.p)}</td><td class="l">${fd(r.sd)}</td><td>${f0(r.oc)}</td><td>${f0(r.pend)}</td><td class="l">${pct(r.oc,r.pend)}%</td><td class="l">${tag(r.st)}</td></tr>`).join('')+'</tbody>'}
+ // bar charts
+ const bars=(keys,A,name,extra)=>{const mx=Math.max(1,...keys.map(k=>A[k].oc));return keys.map(k=>{const a=A[k];return `<div class="brow"><span class="bl" title="${esc(name(k))}">${esc(name(k))}</span><div class="bt"><i class="o" style="width:${(a.oc/mx*100).toFixed(1)}%"><i style="width:${pct(a.oc,a.pend)}%"></i></i></div><span class="bv"><b>${f0(a.oc)}</b> cs · ${pct(a.oc,a.pend)}% packed · ${a.po.size} PO${a.po.size===1?'':'s'}${extra(a)}</span></div>`}).join('')};
+ $('mchart').innerHTML=bars(MS,MM,lab,a=>a.late?` · <span class="t-late">${a.late} late</span>`:'');
+ $('bchart').innerHTML=bars(BS,BB,b=>b||'(no buyer)',a=>a.late?` · <span class="t-late">${a.late} late</span>`:'');
  // risk
  const cnt={late:0,d7:0,d15:0};open_.forEach(r=>{if(cnt[r.st]!=null)cnt[r.st]++});
- $('rchips').innerHTML=[['all','Next 15 days + late'],['late',`Late (${cnt.late})`],['d7',`≤ 7 days (${cnt.d7})`],['d15',`8–15 days (${cnt.d15})`]].map(([k,t])=>`<button class="chip" data-r="${k}" aria-pressed="${rf===k}">${t}</button>`).join('');
- const R=open_.filter(r=>rf==='all'?['late','d7','d15'].includes(r.st):r.st===rf).sort((a,b)=>a.days-b.days);
- $('risk').innerHTML=`<thead><tr><th class="l">Ship date</th><th>Days</th><th class="l">Buyer</th><th class="l">PO</th><th class="l">Item</th><th class="l">HON CT</th><th>To pack cs</th><th>Pending HON</th><th class="l">Status</th></tr></thead><tbody>`+(R.map(r=>`<tr><td class="l">${fd(r.sd)}</td><td>${r.days<0?r.days:'+'+r.days}</td><td class="l">${esc(r.b)}</td><td class="l">${esc(r.po)}</td><td class="l wrap">${esc(r.g)} · ${esc(r.p)}</td><td class="l">${esc(r.ct)}</td><td>${f0(r.pend)}</td><td>${f2(r.ph)}</td><td class="l">${tag(r.st)}</td></tr>`).join('')||'<tr><td colspan="9" class="l">Nothing at risk in this window.</td></tr>')+'</tbody>';
- // heat
- const ms=monthOrder(open_),cts=[...new Set(open_.map(r=>r.ct))].sort(ctCmp),C={};let mx=0;
- open_.forEach(r=>{const k=r.ct+'|'+r.m;C[k]=(C[k]||0)+r.ph});Object.values(C).forEach(v=>mx=Math.max(mx,v));
- const mt=m=>open_.filter(r=>r.m===m).reduce((s,r)=>s+r.ph,0);
- const lab=m=>m==='(blank)'?'No month':m[0]+m.slice(1).toLowerCase();
- let hh=`<thead><tr><th class="l">HON CT</th>${ms.map(m=>`<th>${esc(lab(m))}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
- cts.forEach(ct=>{const rt=ms.reduce((s,m)=>s+(C[ct+'|'+m]||0),0);if(rt<1e-6)return;hh+=`<tr><td class="l"><b>${esc(ct)}</b></td>${ms.map(m=>{const v=C[ct+'|'+m]||0;return `<td class="c" style="--p:${mx?(v/mx*70).toFixed(0):0}%">${f2(v)}</td>`}).join('')}<td><b>${f2(rt)}</b></td></tr>`});
- const gt=ms.reduce((s,m)=>s+mt(m),0);
- hh+=`</tbody><tfoot><tr><td class="l">Total</td>${ms.map(m=>`<td>${f2(mt(m))}</td>`).join('')}<td>${f2(gt)}</td></tr><tr><td class="l">Per day (÷26)</td>${ms.map(m=>`<td>${f2(mt(m)/26)}</td>`).join('')}<td></td></tr></tfoot>`;
+ $('rchips').innerHTML=[['all','Late + next 15 days'],['late',`Late (${cnt.late})`],['d7',`Next 7 days (${cnt.d7})`],['d15',`8–15 days (${cnt.d15})`]].map(([k,t])=>`<button class="chip" data-r="${k}" aria-pressed="${rf===k}">${t}</button>`).join('');
+ const RK=open_.filter(r=>rf==='all'?['late','d7','d15'].includes(r.st):r.st===rf).sort((a,b)=>a.days-b.days);
+ $('risk').innerHTML=`<thead><tr><th class="l">Ship date</th><th>Days</th><th class="l">Buyer</th><th class="l">PO</th><th class="l">Item</th><th>To pack cs</th><th class="l">Status</th></tr></thead><tbody>`+(RK.map(r=>`<tr><td class="l">${fd(r.sd)}</td><td>${r.days<0?r.days:'+'+r.days}</td><td class="l">${esc(r.b)}</td><td class="l">${esc(r.po)}</td><td class="l wrap">${esc(r.g)} · ${esc(r.p)}</td><td>${f0(r.pend)}</td><td class="l">${tag(r.st)}</td></tr>`).join('')||'<tr><td colspan="7" class="l">Nothing at risk in this window.</td></tr>')+'</tbody>';
+ // daily packing (cases)
+ const ds=[];for(let i=-13;i<=1;i++)ds.push(addD(T,i));
+ const tv=ds.map(d=>({d,a:dayTot(d,'d').c,p:dayTot(d,'p').c}));const tm=Math.max(1e-9,...tv.map(x=>Math.max(x.a,x.p)));
+ $('trend').innerHTML=tv.some(x=>x.a||x.p)?tv.map(x=>`<div class="trow"><span>${x.d===T?'<b>Today</b>':x.d===addD(T,1)?'<b>Tomorrow</b>':fd(x.d)}</span><div class="tb"><i style="width:${(x.a/tm*100).toFixed(1)}%"></i><i class="p" style="width:${(x.p/tm*100).toFixed(1)}%"></i></div><span>${f0(x.a)} / ${f0(x.p)} cs</span></div>`).join(''):'<div class="empty">No packing entered yet. Use the <a href="#entry">Daily production entry</a> tab.</div>';
+ // HON by count x month (only HON section)
+ const hm=monthOrder(open_),cts=[...new Set(open_.map(r=>r.ct))].sort(ctCmp),H={};let hx=0;
+ open_.forEach(r=>{const k=r.ct+'|'+r.m;H[k]=(H[k]||0)+r.ph});Object.values(H).forEach(v=>hx=Math.max(hx,v));
+ const mt_=m=>open_.filter(r=>r.m===m).reduce((s,r)=>s+r.ph,0);
+ let hh=`<thead><tr><th class="l">HON CT</th>${hm.map(m=>`<th>${esc(lab(m))}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
+ cts.forEach(ct=>{const rt=hm.reduce((s,m)=>s+(H[ct+'|'+m]||0),0);if(rt<1e-6)return;hh+=`<tr><td class="l"><b>${esc(ct)}</b></td>${hm.map(m=>{const v=H[ct+'|'+m]||0;return `<td class="c" style="--p:${hx?(v/hx*70).toFixed(0):0}%">${f2(v)}</td>`}).join('')}<td><b>${f2(rt)}</b></td></tr>`});
+ hh+=`</tbody><tfoot><tr><td class="l">Total</td>${hm.map(m=>`<td>${f2(mt_(m))}</td>`).join('')}<td>${f2(hm.reduce((s,m)=>s+mt_(m),0))}</td></tr><tr><td class="l">Per day (÷26)</td>${hm.map(m=>`<td>${f2(mt_(m)/26)}</td>`).join('')}<td></td></tr></tfoot>`;
  $('heat').innerHTML=hh;
- // trend: last 14 days + tomorrow
- const T=today(),ds=[];for(let i=-13;i<=1;i++)ds.push(addD(T,i));
- const tv=ds.map(d=>({d,a:dayTot(d,'d'),p:dayTot(d,'p')}));const tm=Math.max(1e-9,...tv.map(x=>Math.max(x.a.h,x.p.h)));
- $('trend').innerHTML=tv.some(x=>x.a.c||x.p.c)?tv.map(x=>`<div class="trow"><span>${x.d===T?'<b>Today</b>':x.d===addD(T,1)?'<b>Tomorrow</b>':fd(x.d)}</span><div class="tb"><i style="width:${(x.a.h/tm*100).toFixed(1)}%"></i><i class="p" style="width:${(x.p.h/tm*100).toFixed(1)}%"></i></div><span>${f2(x.a.h)} / ${f2(x.p.h)}</span></div>`).join(''):'<div class="empty">No production entered yet. Use the <a href="#entry">Daily production entry</a> tab.</div>';
 }
 function renderEntry(L){
  const D=$('ed').value||today(),N=addD(D,1),q=$('es').value.trim().toLowerCase(),b=$('eb').value,all=$('eall').checked;
@@ -247,10 +277,9 @@ function route(){const h=location.hash.slice(1);view=!user?'login':['dashboard',
 addEventListener('hashchange',route);
 
 /* ---------- events ---------- */
-$('buyers').addEventListener('click',e=>{const t=e.target.closest('tr.click');if(!t)return;const b=t.dataset.b;open.has(b)?open.delete(b):open.add(b);render()});
-$('months').addEventListener('click',e=>{const t=e.target.closest('tr.click');if(!t)return;const m=t.dataset.m;openM.has(m)?openM.delete(m):openM.add(m);render()});
-$('months').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('tr.click');if(t){e.preventDefault();t.click()}}});
-$('buyers').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('tr.click');if(t){e.preventDefault();t.click()}}});
+$('mx').addEventListener('click',e=>{const c=e.target.closest('td[data-b]');if(!c)return;const s={b:c.dataset.b,m:c.dataset.m};msel=msel&&msel.b===s.b&&msel.m===s.m?null:s;render();if(msel)$('mdet').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})});
+$('mchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;mt=c.dataset.mt;render()});
+$('mclose').addEventListener('click',()=>{msel=null;render()});
 $('rchips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;rf=c.dataset.r;render()});
 $('ed').value=today();
 ['ed','eb','eall'].forEach(id=>$(id).addEventListener('change',render));
